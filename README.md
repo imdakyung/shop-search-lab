@@ -128,7 +128,7 @@ def search(query: str, k: int = 5) -> list[str]:
 conn.execute("INSERT INTO chunks_vec (rowid, embedding) VALUES (?, ?)", (1, vector.astype("float32").tobytes()))
 ```
 
-벡터 검색도 SQL입니다. `distance`는 코사인 거리로, **작을수록 가깝습니다.** 일반 테이블과 `JOIN`해서 가격·카테고리 조건도 같이 걸 수 있습니다.
+벡터 검색도 SQL입니다. `distance`는 뜻이 가까운 정도를 잰 거리로, **작을수록 가깝습니다.** 일반 테이블과 `JOIN`해서 가격·카테고리 조건도 같이 걸 수 있습니다.
 
 ```sql
 SELECT c.product_id, c.section, v.distance

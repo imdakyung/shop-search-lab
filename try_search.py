@@ -87,7 +87,7 @@ def keyword(db: sqlite3.Connection, query: str) -> list[str]:
 
 
 def vector(db: sqlite3.Connection, q: bytes, where: str = "", params: tuple = ()) -> list[str]:
-    """②③ 질문 벡터와 코사인 거리가 가까운 조각부터. where 로 SQL 조건을 더한다."""
+    """②③ 질문과 뜻이 가까운 조각부터. where 로 SQL 조건을 더한다."""
     rows = db.execute(
         f"""SELECT c.product_id FROM chunks_vec v JOIN chunks c ON c.id = v.rowid
             WHERE v.embedding MATCH ? AND k = 30 {where}
