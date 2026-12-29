@@ -4,7 +4,7 @@ from sentence_transformers import SentenceTransformer
 
 from db.connect import connect
 
-MODEL = "dragonkue/multilingual-e5-small-ko"
+MODEL = "jhgan/ko-sroberta-multitask"  # 이 모델은 passage: / query: 를 붙이지 않는다
 
 conn = connect()
 model = SentenceTransformer(MODEL)
@@ -22,7 +22,7 @@ def build_vectors() -> None:
     if not rows:
         return
     print(f"조각 {len(rows)}개의 벡터를 만듭니다.")
-    vectors = embed([f"passage: {body}" for _, body in rows])
+    vectors = embed([body for _, body in rows])
     with conn:
         conn.executemany(
             "INSERT INTO chunks_vec (rowid, embedding) VALUES (?, ?)",
@@ -39,7 +39,7 @@ def product_distances(query: str) -> dict[str, float]:
     rows = conn.execute(
         """SELECT c.product_id, v.distance FROM chunks_vec v JOIN chunks c ON c.id = v.rowid
            WHERE v.embedding MATCH ? AND k = ? ORDER BY v.distance""",
-        (embed([f"query: {query}"])[0], count),
+        (embed([query])[0], count),
     )
     distances = {}
     for pid, distance in rows:

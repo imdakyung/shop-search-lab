@@ -29,9 +29,9 @@ CREATE TABLE chunks (
 );
 
 -- 조각의 벡터. sqlite-vec 의 vec0 표이고, rowid 가 chunks.id 와 같다.
--- 384는 dragonkue/multilingual-e5-small-ko 모델의 벡터 크기다.
+-- 768은 jhgan/ko-sroberta-multitask 모델의 벡터 크기다.
 -- 다른 모델로 바꾸면 이 숫자도 그 모델에 맞춰 바꿔야 한다.
 -- distance_metric=cosine: 뜻이 가까운 정도를 거리로 재고, 작을수록 가깝다.
 CREATE VIRTUAL TABLE chunks_vec USING vec0 (
-    embedding float[384] distance_metric=cosine
+    embedding float[768] distance_metric=cosine
 );
