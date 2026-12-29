@@ -30,5 +30,5 @@ def ask(prompt: str, system: str | None = None) -> str:
     else:
         cmd = ["claude", "-p", prompt]
     cmd[0] = shutil.which(cmd[0]) or cmd[0]  # Windows의 claude.cmd 도 찾는다
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=True)
+    result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=180, check=True)
     return result.stdout.strip()

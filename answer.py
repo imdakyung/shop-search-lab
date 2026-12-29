@@ -29,8 +29,10 @@ def sections(product_id: str) -> list[str]:
     """상세 페이지를 ## 구역별로 나눠 '상품 이름 - 구역: 내용' 줄로 돌려준다."""
     text = (ROOT / "data" / "pages" / f"{product_id}.md").read_text(encoding="utf-8")
     name = text.splitlines()[0].removeprefix("# ")
-    lines = []
-    for block in text.split("\n## ")[1:]:
+    head, *blocks = text.split("\n## ")
+    info = " ".join(head.partition("\n")[2].split())  # 상품 코드·카테고리·가격
+    lines = [f"{name} - 상품 정보: {info}"]
+    for block in blocks:
         title, _, body = block.partition("\n")
         if title.strip() in SKIP:
             continue

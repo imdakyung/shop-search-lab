@@ -2,18 +2,19 @@
 
 실행: python -m streamlit run app.py
 
-처음에는 무작위로 고른 상품만 보여 준다. 여러분이 할 일은 두 가지다.
-1. 왼쪽에서 내가 만든 검색 방식(미션 3, 미션 4)을 고른다.
-2. 아래 [미션 5] 자리에서 answer.py의 answer()를 불러 AI 답을 보여 준다.
+왼쪽에서 고른 검색 방식으로 상품을 찾고, answer.py의 answer()가 그 상품만 보고 쓴 답을 보여 준다.
 """
 
 import csv
-import importlib
 from pathlib import Path
 
 import streamlit as st
 
+from answer import answer
+
 ROOT = Path(__file__).resolve().parent
+
+DEFAULT_SEARCH = "my_best"  # 처음에 골라 둘 검색 방식
 
 # 화면에 보여 줄 검색 방식 이름. 여기에 없는 파일은 파일 이름이 그대로 나온다.
 SEARCH_LABELS = {
@@ -37,21 +38,33 @@ def show_products(product_ids: list[str]) -> None:
             st.write(f"{int(product['price']):,}원")
 
 
+@st.cache_data(show_spinner="상품을 찾아 답을 쓰는 중입니다...")
+def cached_answer(search_name: str, question: str) -> tuple[str, list[str]]:
+    """같은 질문이면 LLM을 다시 부르지 않고 앞의 답을 쓴다."""
+    return answer(search_name, question)
+
+
 st.set_page_config(page_title="상품 검색 챗봇", page_icon="🛍️")
 st.title("🛍️ 상품 검색 챗봇")
 
 names = sorted(p.stem for p in (ROOT / "search").glob("*.py") if p.stem != "__init__")
-search_name = st.sidebar.selectbox("검색 방식", names, format_func=lambda n: SEARCH_LABELS.get(n, n))
+search_name = st.sidebar.selectbox("검색 방식", names, index=names.index(DEFAULT_SEARCH), format_func=lambda n: SEARCH_LABELS.get(n, n))
 
 question = st.text_input("무엇을 찾으세요?", placeholder="예: 여름에 입기 시원한 바지")
 
-if question:
-    search = importlib.import_module(f"search.{search_name}").search
-    found = list(dict.fromkeys(search(question, k=12)))[:3]
+if question.strip():
+    try:
+        text, found = cached_answer(search_name, question.strip())
+    except Exception as e:  # LLM 로그인·시간 초과 등으로 답을 못 받은 경우
+        reason = getattr(e, "stdout", "") or getattr(e, "stderr", "") or e
+        st.error(f"답을 받지 못했습니다: {reason}")
+        st.stop()
 
     st.subheader("AI 답변")
-    # [미션 5] answer.py의 answer(search_name, question)를 불러 답을 보여 준다.
-    st.info("아직 AI를 연결하지 않았습니다. 미션 5에서 이 자리에 답이 나오게 만드세요.")
+    st.write(text)
 
     st.subheader("참고한 상품")
-    show_products(found)
+    if found:
+        show_products(found)
+    else:
+        st.write("찾은 상품이 없습니다.")
