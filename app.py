@@ -3,7 +3,7 @@
 실행: python -m streamlit run app.py
 
 처음에는 무작위로 고른 상품만 보여 준다. 여러분이 할 일은 두 가지다.
-1. 왼쪽에서 내가 만든 검색 방식(뜻으로 찾기, 내가 고친 검색)을 고른다.
+1. 왼쪽에서 내가 만든 검색 방식(미션 3, 미션 4)을 고른다.
 2. 아래 [미션 5] 자리에서 answer.py의 answer()를 불러 AI 답을 보여 준다.
 """
 
@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parent
 # 화면에 보여 줄 검색 방식 이름. 여기에 없는 파일은 파일 이름이 그대로 나온다.
 SEARCH_LABELS = {
     "random_baseline": "무작위 (비교용)",
-    "keyword": "글자로 찾기",
-    "vector": "뜻으로 찾기",
-    "my_best": "내가 고친 검색",
+    "keyword": "글자로 찾기 (미션 2)",
+    "vector": "뜻으로 찾기 (미션 3)",
+    "my_best": "개선한 검색 (미션 4)",
 }
 
 with open(ROOT / "data" / "products.csv", encoding="utf-8") as f:
