@@ -11,6 +11,7 @@
 - `eval/queries.json`의 정답 상품 ID를 코드에 넣거나, 질문 문장별로 결과를 정해 두지 않는다.
 - `eval/score.py`와 `eval/queries.json`은 고치지 않는다.
 - 검색 파일은 `search/` 폴더에 두고 `search(query: str, k: int = 5) -> list[str]` 함수로 상품 ID 목록을 돌려준다.
+- 웹사이트는 Streamlit 뼈대 `app.py`를 고쳐서 만든다. 답은 `answer.py`의 `answer()`를 불러 받는다.
 - 데이터베이스는 SQLite 파일 `data/shop.db`이고, 벡터 검색은 sqlite-vec로 한다. 연결은 `db/connect.py`의 `connect()`를 쓴다.
 - 조각은 `chunks`, 벡터는 `chunks_vec`(`rowid` = `chunks.id`)에 float32 바이트로 넣고, `WHERE embedding MATCH ? AND k = ?`로 찾는다.
 - 문서 벡터는 한 번 만들어 DB에 저장하고 다시 쓴다. 검색할 때마다 문서 벡터를 새로 만들지 않는다.
